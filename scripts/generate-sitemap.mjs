@@ -24,7 +24,11 @@ function* htmlFiles(dir) {
   }
 }
 
-const isNoindex = (html) => /<meta\b[^>]*name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
+// <meta name="robots" content="...noindex..."> in willekeurige attribuutvolgorde
+const isNoindex = (html) =>
+  [...html.matchAll(/<meta\b[^>]*>/gi)].some(
+    ([tag]) => /\bname=["']?robots\b/i.test(tag) && /\bcontent=["'][^"']*noindex/i.test(tag),
+  );
 const xmlEscape = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 function urlPath(file) {
